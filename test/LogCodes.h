@@ -1,0 +1,25 @@
+#ifndef LOGCODES_H
+#define LOGCODES_H
+enum LogCodes
+{
+    STARTUP,
+    FAILWIFI,
+    SENSORAVG,
+    SENSORHIT,
+    CLOCKSYNC,
+    CLOCKSET,
+    CLOCKFIX,
+    TIMEERR,
+    SYNCTIME,
+    LEDCOUNTL,
+    LEDCOUNTR,
+    STEPSHOUR,
+    MOTORDIR,
+    WIFI_DEL,
+    REBOOT,
+    LOGTRUNC,
+    LEDCHANGE,
+    SMARTHOME
+};
+
+#endif

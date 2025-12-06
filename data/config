@@ -1,0 +1,73 @@
+{
+  "main": {
+    "system": {
+      "ssid": "",
+      "pass": "",
+      "networkName": "",
+      "discoveryName": ""
+    },
+    "logs": {
+      "sensorhit": false,
+      "synctime": false,
+      "clocksync": false,
+      "ledchange": false,
+      "smarthome": false
+    }
+  },
+  "clock": {
+    "stepsHour": "36860",
+    "sensorFinishSteps": "300",
+    "avgSensorReading": "0",
+    "sensorHitTime": "0",
+    "motorDir": "Normal"
+  },
+  "time": {
+    "timeZonePosix": "CST6CDT,M3.2.0,M11.1.0",
+    "timeZoneIANA": "America/Chicago",
+    "ntpPool": "us.pool.ntp.org"
+  },
+  "leds": {
+    "left": {
+      "count": "24",
+      "color": "White",
+      "brightness": "15"
+    },
+    "right": {
+      "count": "6",
+      "color": "Red",
+      "brightness": "10"
+    }
+  },
+  "effects": {
+    "left": {
+      "rolling": {
+        "speed": "50"
+      },
+      "twinkle": {
+        "density": "151",
+        "speed": "48"
+      },
+      "comet": {
+        "length": "5",
+        "tail": "50",
+        "color": "5",
+        "speed": "50"
+      }
+    },
+    "right": {
+      "rolling": {
+        "speed": "50"
+      },
+      "twinkle": {
+        "density": "151",
+        "speed": "48"
+      },
+      "comet": {
+        "length": "5",
+        "tail": "50",
+        "color": "5",
+        "speed": "50"
+      }
+    }
+  }
+}

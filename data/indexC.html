@@ -1,0 +1,852 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Clock Configuration</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" type="text/css" href="style.css" />
+</head>
+
+<body>
+    <!-- Loading Spinner -->
+    <div class="spinner" id="loadingSpinner">
+        <div class="spinner-circle"></div>
+    </div>
+
+    <!-- Fixed black header with hamburger menu -->
+    <header class="header">
+        <div style="display: flex; align-items: center;">
+            <div class="hamburger" id="hamburger">
+                <span></span>
+                <span></span>
+                <span></span>
+            </div>
+            <h1>%DISCOVERYNAME%</h1>
+        </div>
+
+        <div class="header-controls">
+            <button class="theme-toggle" id="themeToggle">
+                <i class="fas fa-moon"></i>
+            </button>
+        </div>
+    </header>
+
+    <!-- Sidebar navigation -->
+    <aside class="sidebar" id="sidebar">
+        <nav>
+            <ul>
+                <li><a href="#clock" class="active" data-panel="clock-panel">
+                        <i class="fas fa-clock"></i> Clock
+                    </a></li>
+                <li><a href="#lighting" class="active" data-panel="lighting-panel">
+                        <i class="fas fa-lightbulb"></i> Lighting
+                    </a></li>
+                <li><a href="#configuration" data-panel="configuration-panel">
+                        <i class="fa-regular fa-pen-to-square"></i> Configuration
+                    </a></li>
+                <li><a href="#information" data-panel="information-panel">
+                        <i class="fa-regular fa-rectangle-list"></i> Information
+                    </a></li>
+                <li><a href="#logs" data-panel="logs-panel">
+                        <i class="fa-regular fa-calendar-check"></i> Logs
+                    </a></li>
+            </ul>
+        </nav>
+    </aside>
+
+    <!-- Main content with panels -->
+    <main class="main-content" id="main-content">
+
+        <!-- Clock Panel -->
+        <div class="panel" id="clock-panel">
+            <h2><i class="fas fa-clock"></i> Clock Status</h2>
+            <p>You can adjust the clock by observing the clock hands.</p><br />
+            <div class="config-card">
+                <h3>Actual time <label id="local_time" name="local_time">%LOCALTIME%</label>&nbsp;
+                    <button type="button" id="refresh_time" onclick="configure('refresh_time')">Refresh</button>
+                </h3>
+                <p>Observered clock time <input id="clock_time" name="clock_time" min="00:00" max="11:59" type="time">
+                </p>
+                <p><button type="button" id="set_clock" onclick="configure('set_clock')">Set Your Clock to Actual
+                        Time</button></p>
+
+            </div> <br />
+            <div class="config-card">
+                <h3>Adjust the minute hand by micro stepping.</h3>
+                <div style="align-items: center;position: relative;">
+                    <button type="button" id="step_ccw" onclick="configure('step_ccw')">Counter</button>
+                    <button type="button" id="step_cw" onclick="configure('step_cw')">Clockwise</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Lighting Panel -->
+        <div class="panel active" id="lighting-panel">
+            <h2><i class="fas fa-lightbulb"></i> Lighting</h2>
+
+            <div class="wrap">
+                <h3>Choose Light</h3>
+
+                <div class="segmented" role="radiogroup" aria-label="Choose a branch">
+                    <input type="radio" name="branch" id="branch_left" value="ring" onchange="configure('get_lighting')"
+                        checked>
+                    <label for="branch_left">Ring</label>
+
+                    <input type="radio" name="branch" id="branch_right" value="base"
+                        onchange="configure('get_lighting')">
+                    <label for="branch_right">Base</label>
+                </div>
+            </div>
+
+            <div class="config-card">
+                <div class="slider-label">Color</div>
+                <select id="color" name="color" onchange="configure('set_lighting')">
+                    %COLORSELECT%
+                </select>
+                <br />
+
+                <div class="slider-container">
+                    <div class="slider-label">Brightness</div>
+                    <div class="slider">
+                        <div class="slider-bar"></div>
+                        <input type="range" id="brightness" name="brightness" value=%BRIGHTNESS% min="0" max="100"
+                            class="slider-input" onchange="configure('set_lighting')">
+                        <div class="slider-value">%BRIGHTNESS%</div>
+                    </div>
+                </div>
+            </div>
+
+            <br />
+            <div id="vars_rolling">
+                <div class="config-card">
+                    <div class="slider-container">
+
+                        <div class="slider-wrapper">
+                            <div class="slider-label">Rolling Speed</div>
+                            <div class="slider">
+                                <div class="slider-bar"></div>
+                                <input type="range" , id="rolling_speed" name="rolling_speed" value="%ROLLING_SPEED%"
+                                    min="1" max="20" onchange="configure('effects_rolling')" class="slider-input">
+                                <div class="slider-value">%ROLLING_SPEED%</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div id="vars_twinkle">
+                <div class="config-card">
+                    <div class="slider-container">
+
+                        <div class="slider-wrapper">
+                            <div class="slider-label">Twinkle Density</div>
+                            <div class="slider">
+                                <div class="slider-bar"></div>
+                                <input type="range" , id="twinkle_density" name="twinkle_density"
+                                    value="%TWINKLE_DENSITY%" min="5" max="200" onchange="configure('effects_twinkle')"
+                                    class="slider-input">
+                                <div class="slider-value">%TWINKLE_DENSITY%</div>
+                            </div>
+                        </div>
+
+                        <div class="slider-wrapper">
+                            <div class="slider-label">Twinkle Speed</div>
+                            <div class="slider">
+                                <div class="slider-bar"></div>
+                                <input type="range" , id="twinkle_speed" name="twinkle_speed" value="%TWINKLE_SPEED%"
+                                    min="1" max="%TWINKLE_SPEED_MAX%" onchange="configure('effects_twinkle')" class="slider-input">
+                                <div class="slider-value">%TWINKLE_SPEED%</div>
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+            </div>
+
+            <div id="vars_comet">
+                <div class="config-card">
+                    <div class="slider-container">
+
+                        <div class="slider-wrapper">
+                            <div class="slider-label">Comet Length</div>
+                            <div class="slider">
+                                <div class="slider-bar"></div>
+                                <input type="range" , id="comet_length" name="comet_length" value=%COMET_LENGTH%"
+                                    min="1" max="15" onchange="configure('effects_comet')" class="slider-input">
+                                <div class="slider-value">%COMET_LENGTH%</div>
+                            </div>
+                        </div>
+
+                        <div class="slider-wrapper">
+                            <div class="slider-label">Tail Length</div>
+                            <div class="slider">
+                                <div class="slider-bar"></div>
+                                <input type="range" , id="comet_tail" name="comet_tail" value="%COMET_TAIL%" min="70"
+                                    max="200" onchange="configure('effects_comet')" class="slider-input">
+                                <div class="slider-value">%COMET_TAIL%</div>
+                            </div>
+                        </div>
+
+                        <div class="slider-wrapper">
+                            <div class="slider-label">Color Shift</div>
+                            <div class="slider">
+                                <div class="slider-bar"></div>
+                                <input type="range" , id="comet_color" name="comet_color" value="%COMET_COLOR%" min="1"
+                                    max="50" onchange="configure('effects_comet')" class="slider-input">
+                                <div class="slider-value">%COMET_COLOR%</div>
+                            </div>
+                        </div>
+
+                        <div class="slider-wrapper">
+                            <div class="slider-label">Comet Speed</div>
+                            <div class="slider">
+                                <div class="slider-bar"></div>
+                                <input type="range" , id="comet_speed" name="comet_speed" value="%COMET_SPEED%" min="0"
+                                    max="50" onchange="configure('effects_comet')" class="slider-input">
+                                <div class="slider-value">%COMET_SPEED%</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Configuration Panel -->
+        <div class="panel" id="configuration-panel">
+            <h2><i class="fa-regular fa-pen-to-square"></i> System Configuration</h2>
+
+            <form id="configForm">
+                <div class="config-container">
+                    <!-- Settings Card -->
+                    <div class="config-card">
+                        <h3><i class="fa-solid fa-sliders"></i> Settings</h3>
+                        <br />
+                        <div class="config-group">
+                            <label for="LEDLeftCount">Left LED Count</label>
+                            <input type="number" id="LEDLeftCount" name="LEDLeftCount" min="0" max="%LEDS_MAX%"
+                                value="%LED_COUNT_LEFT%" required>
+                            <div class="error-message" id="LEDLeftCountError">Must be between 0-%LEDS_MAX%</div>
+                        </div>
+                        <div class="config-group">
+                            <label for="LEDRightCount">Right LED Count</label>
+                            <input type="number" id="LEDRightCount" name="LEDRightCount" min="0" max="%LEDS_MAX%"
+                                value="%LED_COUNT_RIGHT%" required>
+                            <div class="error-message" id="LEDRightCountError">Must be between 0-%LEDS_MAX%</div>
+                        </div>
+                        <div class="config-group">
+                            <label for="motorSteps">Motor Steps/Hour</label>
+                            <input type="number" id="motorSteps" name="motorSteps" min="35000" max="38000"
+                                value="%STEPS_HOUR%" required>
+                            <div class="error-message" id="motorStepsError">Must be between 35000-38000</div>
+                        </div>
+                        <div class="config-group">
+                            <label for="motorDir">Motor Direction</label>
+                            <select name="motorDir" id="motorDir" required>
+                                <option value="Normal">Normal</option>
+                                <option value="Reverse">Reverse</option>
+                            </select>
+                            <div class="error-message" id="motorDirError">Select one</div>
+                        </div>
+                        <div class="config-group">
+                            <label for="timeZone">Time Zone</label>
+                            <select name="timeZone" id="timeZone" style="width: 25ch" required>
+                                <option value='AKST9AKDT,M3.2.0,M11.1.0'>America/Anchorage</option>
+                                <option value='MST7MDT,M3.2.0,M11.1.0'>America/Boise</option>
+                                <option selected value='CST6CDT,M3.2.0/2,M11.1.0/2'>America/Chicago</option>
+                                <option value='MST7MDT,M3.2.0,M11.1.0'>America/Denver</option>
+                                <option value='EST5EDT,M3.2.0,M11.1.0'>America/Detroit</option>
+                                <option value='EST5EDT,M3.2.0,M11.1.0'>America/Louisville</option>
+                                <option value='PST8PDT,M3.2.0,M11.1.0'>America/Los Angeles</option>
+                                <option value='CST6CDT,M4.1.0,M10.5.0'>America/Mexico City</option>
+                                <option value='EST5EDT,M3.2.0,M11.1.0'>America/New York</option>
+                                <option value='HST10'>America/Puerto Rico</option>
+                            </select>
+                            <div class="error-message" id="timeZoneError">Please select a timezone</div>
+                            <div>(Note, changing the time zone will cause the device to restart.)</div>
+                        </div>
+                        <div class="action-buttons">
+                            <button type="submit" id="save_settings">Save Settings</button>
+                        </div>
+
+                        <div id="statusMessage" class="status"></div>
+                    </div>
+
+                </div>
+            </form>
+            <br />
+            <div class="config-card">
+                <h3><i class="fa-solid fa-sliders"></i> Tests</h3><br />
+                Scan for Hour sensor average value<br />
+                <div style="font-size: smaller;">This will run a short test to determine the average value of the
+                    Hour
+                    sensor reader.</div>
+                <button type="button" id="sensor_avg" onclick="configure('sensor_avg')">Determine Sensor
+                    Average</button><br />
+
+                Calibrate Hour Sensor<br />
+                <div style="font-size: smaller;">Configure the sensor to determine where the minute hand points to 12.
+                </div>
+                <button type="button" id="sensor_config" onclick="configure('sensor_config')">Configure
+                    Sensor</button>
+                <p style="font-size: smaller;" id="waitHourHandStop" name="waitHourHandStop">Wait until minute hand
+                    stops...</p>
+
+                <p id="adjustHourHand" name="adjustHourHand" style="font-size: smaller;">
+                    Now adjust the minute hand until it points directly at 12. Adjust forward in the end to account for
+                    any
+                    backlash.<br /><br />
+                    <label>Adjust steps forward: 0</label><br />
+                    <button type="button" id="sensor_backward" onclick="configure('sensor_backward')">Backward</button>
+                    <button type="button" id="sensor_forward" onclick="configure('sensor_forward')">Forward</button>
+                    &nbsp;&nbsp;&nbsp;
+                    <button type="button" id="sensor_config_finish"
+                        onclick="configure('sensor_config_finish')">Finished</button>
+                </p>
+            </div>
+            <br />
+            <div class="config-card">
+                <h3><i class="fa-solid fa-sliders"></i> Clear WiFi</h3><br />
+                Clear the WiFi credentials.<br />
+                <div style="font-size: smaller;">Caution, this will reboot the device and enter the original AP
+                    configuration mode for wireless network setup.</div>
+                <br />
+                <button type="button" id="clear_wifi" onclick="configure('clear_wifi')">Clear WiFi</button>
+                <br />
+                <p id="confirmWiFiDel" name="confirmWiFiDel">
+                    <button type="button" id="confirm_clear_wifi" onclick="configure('confirm_clear_wifi')">
+                        Confirm</button>&nbsp;
+                    <button type="button" id="cancel_clear_wifi" onclick="configure('cancel_clear_wifi')">
+                        Cancel
+                    </button>
+                </p>
+                <p id="confirmErase" name="confirmErase">
+                    Erasing WiFi Credentials...<br />
+                    Device will now reboot into AP mode.
+                </p>
+            </div>
+            <br />
+            <div class="config-card">
+                <h3><i class="fa-solid fa-sliders"></i> Reboot</h3><br />
+                Restart the clock.<br />
+                <br />
+                <button type="button" id="reboot" onclick="configure('reboot')">Reboot</button>
+
+            </div>
+            <br />
+            <div class="config-card">
+                <h3><i class="fa-solid fa-calendar-check"></i> Logging details</h3><br />
+                <h4>Add logging details for</h4>
+                <br /><input type="checkbox" id="sensorHit" name="sensorHit" %SENSOR_HIT% value="SENSORHIT">
+                <label for="sensorHit"> Sensor detected (SENSORHIT)</label>
+                <br /><input type="checkbox" id="clockSync" name="clockSync" %CLOCK_SYNC% value="CLOCKSYNC">
+                <label for="clockSync"> Hour adjustment (CLOCKSYNC)</label>
+                <br /><input type="checkbox" id="syncTime" name="syncTime" %SYNC_TIME% value="SYNCTIME">
+                <label for="syncTime"> Network time update (SYNCTIME)</label>
+                <br /><input type="checkbox" id="ledChange" name="ledChange" %LED_CHANGE% value="LEDCHANGE">
+                <label for="ledChange"> LED color/brighness updated (LEDCHANGE)</label>
+                <br /><input type="checkbox" id="smartHome" name="smartHome" %SMART_HOME% value="SMARTHOME">
+                <label for="smartHome"> Smarthome command (SMARTHOME)</label>
+                <br />
+                <button type="button" id="updateLogging" onclick="configure('updateLogging')">Update</button>
+
+            </div>
+
+            <!-- <br />
+            <div class="config-card">
+                <h3><i class="fa-solid fa-sliders"></i> Testing - Change Sensor Hit</h3><br />
+                Sensor Hit Minute.
+                <input type="number" id="setSensorHitMinute" name="setSensorHitMinute" min="1" max=59 value=58 required>
+                <br />
+                <button type="button" id="changeSensorHitMinute"
+                    onclick="configure('changeSensorHitMinute')">Set</button>
+
+            </div> -->
+        </div>
+
+
+        <!-- Information Panel -->
+        <div class="panel" id="information-panel">
+            <h2><i class="fas fa-chart-bar"></i> System Information</h2>
+            <button type="button" id="refresh_info" onclick="configure('refresh_info')">Refresh</button>
+            <div id="system_info">System Info goes here...</div>
+        </div>
+
+        <!-- Logs Panel -->
+        <div class="panel" id="logs-panel">
+            <h2><i class="fa-regular fa-calendar-check"></i> System Logs</h2>
+            <button type="button" id="refresh_logs" onclick="configure('refresh_logs')">Refresh Logs</button>
+            <div id="logs">Logs go here...</div>
+            <button type="button" id="delete_logs" onclick="configure('delete_logs')">Delete Logs</button>
+        </div>
+
+    </main>
+
+    <script>
+        // console.log("Starting script...");
+        // Toggle sidebar
+        const hamburger = document.getElementById('hamburger');
+        const sidebar = document.getElementById('sidebar');
+        const mainContent = document.getElementById('main-content');
+
+        hamburger.addEventListener('click', (e) => {
+            e.stopPropagation();
+            sidebar.classList.toggle('active');
+            mainContent.classList.toggle('active');
+            hamburger.classList.toggle('active');
+        });
+
+        // Close sidebar when clicking outside
+        document.addEventListener('click', (e) => {
+            if (!sidebar.contains(e.target) && !hamburger.contains(e.target)) {
+                sidebar.classList.remove('active');
+                mainContent.classList.remove('active');
+                hamburger.classList.remove('active');
+            }
+        });
+
+        // Panel navigation
+        const navLinks = document.querySelectorAll('.sidebar nav ul li a');
+        const panels = document.querySelectorAll('.panel');
+
+        navLinks.forEach(link => {
+            link.addEventListener('click', (e) => {
+                e.preventDefault();
+
+                // Remove active class from all links and panels
+                navLinks.forEach(l => l.classList.remove('active'));
+                panels.forEach(p => p.classList.remove('active'));
+
+                // Add active class to clicked link
+                link.classList.add('active');
+
+                // Show corresponding panel
+                const panelId = link.getAttribute('data-panel');
+                document.getElementById(panelId).classList.add('active');
+
+                // Close sidebar on mobile
+                if (window.innerWidth <= 768) {
+                    sidebar.classList.remove('active');
+                    mainContent.classList.remove('active');
+                    hamburger.classList.remove('active');
+                }
+            });
+        });
+
+        // Dark/Light mode toggle
+        const themeToggle = document.getElementById('themeToggle');
+        const themeIcon = themeToggle.querySelector('i');
+
+        // Check for saved theme preference or use preferred color scheme
+        const currentTheme = localStorage.getItem('theme') ||
+            (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+
+        // Apply the current theme
+        if (currentTheme === 'dark') {
+            document.documentElement.setAttribute('data-theme', 'dark');
+            themeIcon.classList.replace('fa-moon', 'fa-sun');
+        }
+
+        themeToggle.addEventListener('click', () => {
+            // Toggle between dark and light
+            if (document.documentElement.getAttribute('data-theme') === 'dark') {
+                document.documentElement.removeAttribute('data-theme');
+                localStorage.setItem('theme', 'light');
+                themeIcon.classList.replace('fa-sun', 'fa-moon');
+            } else {
+                document.documentElement.setAttribute('data-theme', 'dark');
+                localStorage.setItem('theme', 'dark');
+                themeIcon.classList.replace('fa-moon', 'fa-sun');
+            }
+        });
+
+        // Configuration Panel Logic
+        let originalSettings = {};
+
+        // Update UI with current configuration
+        function updateUI(config) {
+            document.getElementById('LEDLeftCount').value = config.ledLeftCount || '25';
+            document.getElementById('LEDLeftCount').classList.remove('success');
+            document.getElementById('LEDRightCount').value = config.ledRightCount || '3';
+            document.getElementById('LEDRightCount').classList.remove('success');
+            document.getElementById('motorSteps').value = config.motorSteps || '36849';
+            document.getElementById('motorSteps').classList.remove('success');
+            document.getElementById('motorDir').value = config.motorDir || 'Reverse';
+            document.getElementById('motorDir').classList.remove('success');
+            document.getElementById('timeZone').value = config.timezone || '';
+            document.getElementById('timeZone').classList.remove('success');
+        }
+
+        // Show status message
+        function showStatus(message, isSuccess) {
+            const statusEl = document.getElementById('statusMessage');
+            statusEl.textContent = message;
+            statusEl.className = isSuccess ? 'status success' : 'status error';
+            statusEl.style.display = 'block';
+
+            // Hide after 5 seconds
+            setTimeout(() => {
+                statusEl.style.display = 'none';
+            }, 5000);
+        }
+
+        // Form validation functions
+        function validateField(field) {
+            const errorElement = document.getElementById(`${field.id}Error`);
+
+            if (field.validity.valid) {
+                field.classList.remove('error');
+                field.classList.add('success');
+                errorElement.style.display = 'none';
+                return true;
+            } else {
+                field.classList.remove('success');
+                field.classList.add('error');
+                errorElement.style.display = 'block';
+
+                if (field.validity.valueMissing) {
+                    errorElement.textContent = 'This field is required';
+                } else if (field.validity.patternMismatch) {
+                    if (field.type === 'text' && (field.id.includes('ip') || field.id.includes('gateway') || field.id.includes('subnet'))) {
+                        errorElement.textContent = 'Please enter a valid IP address';
+                    }
+                } else if (field.validity.rangeUnderflow || field.validity.rangeOverflow) {
+                    errorElement.textContent = `Must be between ${field.min}-${field.max}`;
+                } else if (field.validity.tooShort || field.validity.tooLong) {
+                    errorElement.textContent = `Must be ${field.minLength}-${field.maxLength} characters`;
+                }
+
+                return false;
+            }
+        }
+
+        function validateForm() {
+            let isValid = true;
+            const form = document.getElementById('configForm');
+            const fields = form.querySelectorAll('input, select');
+
+            fields.forEach(field => {
+                if (!validateField(field)) {
+                    isValid = false;
+                }
+            });
+
+            return isValid;
+        }
+
+        // console.log("Enhanced save functionality...");
+        // Enhanced save functionality with validation and loading spinner
+        document.getElementById('configForm').addEventListener('submit', function (e) {
+            e.preventDefault();
+
+            // console.log("Stating form validation...");
+            // Validate form
+            if (!validateForm()) {
+                showStatus('Please correct the errors in the form', false);
+                return;
+            }
+
+            let changes = getChangedValues();
+
+            if (!changes) {
+                showStatus('No changes detected', true);
+                return;
+            }
+
+            // Show loading spinner
+            document.getElementById('loadingSpinner').classList.add('active');
+
+            // Get full config with changes applied
+            const settings = JSON.parse(JSON.stringify(originalSettings));
+            for (const key in changes) {
+                settings[key] = changes[key];
+            }
+
+            websocket.send(JSON.stringify({
+                action: 'save_settings',
+                config: settings
+            }));
+        });
+
+        // Get only changed values
+        function getChangedValues() {
+            const currentValues = {
+                ledLeftCount: document.getElementById('LEDLeftCount').value,
+                ledRightCount: document.getElementById('LEDRightCount').value,
+                motorSteps: document.getElementById('motorSteps').value,
+                motorDir: document.getElementById('motorDir').value,
+                timezone: document.getElementById('timeZone').value
+            };
+
+            // console.log("Checking for changes...");
+            // console.log("currentValues:", currentValues);
+            // console.log("originalSettings:", originalSettings);
+            let changes = {};
+
+            // Compare network settings
+            if (JSON.stringify(currentValues) !== JSON.stringify(originalSettings)) {
+                changes = {};
+                for (const key in currentValues) {
+                    if (currentValues[key] !== originalSettings[key]) {
+                        changes[key] = currentValues[key];
+                    }
+                }
+                if (Object.keys(changes).length === 0) {
+                    delete changes;
+                }
+            }
+
+            return Object.keys(changes).length > 0 ? changes : null;
+        }
+
+        // console.log("Adding real-time validation...");
+        // Add real-time validation on field blur
+        document.querySelectorAll('#configForm input, #configForm select').forEach(field => {
+            field.addEventListener('blur', () => validateField(field));
+        });
+    </script>
+
+    <!-- Slider -->
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            const sliders = document.querySelectorAll('.slider-input');
+
+            sliders.forEach(slider => {
+                const sliderBar = slider.parentElement.querySelector('.slider-bar');
+                const valueDisplay = slider.parentElement.querySelector('.slider-value');
+
+                // Initialize
+                updateSlider(slider, sliderBar, valueDisplay);
+
+                // // Update on change
+                // slider.addEventListener('change', function () {
+                //     updateSlider(this, sliderBar, valueDisplay);
+                // Update on input
+                slider.addEventListener('input', function () {
+                    updateSlider(this, sliderBar, valueDisplay);
+                });
+            });
+
+            function updateSlider(slider, bar, display) {
+                const value = parseInt(slider.value);
+                const min = parseInt(slider.min) || 0;
+                const max = parseInt(slider.max) || 100;
+                const percentage = (value - min) / (max - min) * 100;
+
+                // Get the slider's total width (minus thumb width)
+                const sliderWidth = slider.offsetWidth - 20; // 20px = thumb width
+
+                // Calculate the exact pixel position where thumb center should be
+                const thumbPosition = (percentage / 100) * sliderWidth;
+
+                // Set bar width to end at thumb's center point
+                bar.style.width = `${thumbPosition + 10}px`; // 10px = half thumb width
+
+                display.textContent = value;
+            }
+        });
+    </script>
+
+    <script>
+        document.getElementById("color").addEventListener("change", function () {
+            var col = this.value;
+            document.getElementById("vars_twinkle").style.display = col == "Twinkle" ? "inline" : "none";
+            document.getElementById("vars_comet").style.display = col == "Comet" ? "inline" : "none";
+            document.getElementById("vars_rolling").style.display = col == "Rolling" ? "inline" : "none";
+        })
+
+        // Function configure(mode)
+        function configure(mode) {
+            // console.log("configure mode:", mode);
+
+            let val = {};
+            if (mode == "refresh_time") {
+                val["action"] = mode;
+            } else if (mode == "set_clock") {
+                val["action"] = mode;
+                val["clock_time"] = document.getElementById("clock_time").value;
+            } else if (mode == "step_cw") {
+                val["action"] = mode;
+            } else if (mode == "step_ccw") {
+                val["action"] = mode;
+            } else if (mode == "get_lighting") {
+                val["action"] = mode;
+                val["branch"] = document.getElementById("branch_left").checked ? 'L' : 'R';
+            }
+            else if (mode == "set_lighting") {
+                var col = document.getElementById("color").value;
+                var lvl = document.getElementById("brightness").value;
+                var branch = document.getElementById("branch_left").checked ? 'L' : 'R';
+                val["action"] = mode;
+                val["color"] = col;
+                val["brightness"] = lvl;
+                val["branch"] = branch;
+                // console.log("color:", col, "brightness:", lvl, "branch:", branch);
+            } else if (mode == "refresh_logs") {
+                val["action"] = mode;
+            } else if (mode == "delete_logs") {
+                val["action"] = mode;
+            } else if (mode == "refresh_info") {
+                val["action"] = mode;
+            } else if (mode == "clear_wifi") {
+                document.getElementById("confirmWiFiDel").style.display = "inline";
+            } else if (mode == "cancel_clear_wifi") {
+                document.getElementById("confirmWiFiDel").style.display = "none";
+            } else if (mode == "confirm_clear_wifi") {
+                document.getElementById("confirmErase").style.display = "inline";
+                document.getElementById("confirmWiFiDel").style.display = "none";
+                val["action"] = "clear_wifi";
+            } else if (mode == "effects_twinkle") {
+                val["action"] = "set_effect";
+                val["branch"] = document.getElementById("branch_left").checked ? "L" : "R";
+                val["effect"] = "twinkle";
+                val["density"] = document.getElementById("twinkle_density").value;
+                val["speed"] = document.getElementById("twinkle_speed").value;
+            } else if (mode == "effects_comet") {
+                val["action"] = "set_effect";
+                val["branch"] = document.getElementById("branch_left").checked ? "L" : "R";
+                val["effect"] = "comet";
+                val["length"] = document.getElementById("comet_length").value;
+                val["tail"] = document.getElementById("comet_tail").value;
+                val["color"] = document.getElementById("comet_color").value;
+                val["speed"] = document.getElementById("comet_speed").value;
+            } else if (mode == "effects_rolling") {
+                val["action"] = "set_effect";
+                val["branch"] = document.getElementById("branch_left").checked ? "L" : "R";
+                val["effect"] = "rolling";
+                val["speed"] = document.getElementById("rolling_speed").value;
+            } else if (mode == "start_lighting") {
+                var col = document.getElementById("color").value;
+                document.getElementById("vars_twinkle").style.display = col == "Twinkle" ? "inline" : "none";
+                document.getElementById("vars_comet").style.display = col == "Comet" ? "inline" : "none";
+                document.getElementById("vars_rolling").style.display = col == "Rolling" ? "inline" : "none";
+            } else if (mode == "reboot") {
+                val["action"] = mode;
+            } else if (mode == "sensor_avg") {
+                val["action"] = mode;
+            } else if (mode == "hour_steps") {
+                val["action"] = mode;
+            } else if (mode == "sensor_config") {
+                val["action"] = mode;
+                document.getElementById("waitHourHandStop").style.display = "inline";
+            } else if (mode == "sensor_config_finish") {
+                val["action"] = mode;
+            } else if (mode == "sensor_backward") {
+                val["action"] = mode;
+            } else if (mode == "sensor_forward") {
+                val["action"] = mode;
+            } else if (mode == "changeSensorHitMinute") {
+                val["action"] = mode;
+                val["setTo"] = document.getElementById("setSensorHitMinute").value;
+            } else if (mode == "updateLogging") {
+                val["action"] = mode;
+                val["sensorHit"] = document.getElementById("sensorHit").checked;
+                val["syncTime"] = document.getElementById("syncTime").checked;
+                val["clockSync"] = document.getElementById("clockSync").checked;
+                val["ledChange"] = document.getElementById("ledChange").checked;
+                val["smartHome"] = document.getElementById("smartHome").checked;
+            }
+
+            if (Object.keys(val).length > 0) {
+                // console.log(val);
+                websocket.send(JSON.stringify(val));
+            }
+            // xhr.send();
+        }
+    </script>
+
+    <!-- WebSocket -->
+    <script>
+        var gateway = `ws://${window.location.hostname}/ws`;
+        var websocket;
+        function initWebSocket() {
+            console.log("Trying to open a WebSocket connection...");
+            websocket = new WebSocket(gateway);
+            websocket.onopen = onOpen;
+            websocket.onclose = onClose;
+            websocket.onmessage = onMessage;
+        }
+        function onOpen(event) {
+            console.log("Connection opened");
+            configure("refresh_logs");
+            configure("refresh_info");
+            configure("start_lighting");
+            websocket.send(JSON.stringify({ action: 'get_config' }));
+        }
+        function onClose(event) {
+            console.log("Connection closed");
+            setTimeout(initWebSocket, 2000);
+        }
+        function onMessage(event) {
+            const data = JSON.parse(event.data);
+            let msg = data.type;
+            // if (msg != "show_time" && msg != "clock_time")
+            // console.log("onMessage msg:", msg);
+
+            switch (msg) {
+                case "clock_time":
+                    // console.log("clock_time:", data.clock_time);
+                    // document.getElementById("clock_time").value = data.clock_time;
+                    break;
+                case "show_time":
+                    // console.log("local_time:", data.local_time);
+                    document.getElementById("local_time").innerHTML = data.local_time;
+                    break;
+                case "config_update":
+                    // console.log("config:", data.config);
+                    originalConfig = JSON.parse(JSON.stringify(data.config));
+                    updateUI(data.config);
+                    document.getElementById('loadingSpinner').classList.remove('active');
+                    showStatus('Configuration updated.', true);
+                    break;
+                case "refresh_logs":
+                    // console.log("logs: ", data.logs);
+                    document.getElementById("logs").innerHTML = data.logs;
+                    break;
+                case "lighting":
+                    var branchL = document.getElementById("branch_left");
+                    var color = branchL.checked ? data.colorL : data.colorR;
+                    var bright = branchL.checked ? data.brightL : data.brightR;
+
+                    document.getElementById("color").value = branchL.checked ? data.colorL : data.colorR;
+                    document.getElementById("brightness").value = branchL.checked ? data.brightL : data.brightR;;
+                    document.getElementById("rolling_speed").value = branchL.checked ? data.rollingSpeedL : data.rollingSpeedR;
+                    document.getElementById("twinkle_speed").value = branchL.checked ? data.twinkleSpeedL : data.twinkleSpeedR;
+                    document.getElementById("twinkle_density").value = branchL.checked ? data.twinkleDensityL : data.twinkleDensityR;
+                    document.getElementById("comet_length").value = branchL.checked ? data.cometLengthL : data.cometLengthR;
+                    document.getElementById("comet_tail").value = branchL.checked ? data.cometTailL : data.cometTailR;
+                    document.getElementById("comet_color").value = branchL.checked ? data.cometShiftL : data.cometShiftR;
+                    document.getElementById("comet_speed").value = branchL.checked ? data.cometSpeedL : data.cometSpeedR;
+
+                    document.getElementById("vars_twinkle").style.display = color == "Twinkle" ? "inline" : "none";
+                    document.getElementById("vars_comet").style.display = color == "Comet" ? "inline" : "none";
+                    document.getElementById("vars_rolling").style.display = color == "Rolling" ? "inline" : "none";
+
+                    break;
+                case "show_info":
+                    // console.log("info:", data.info);
+                    document.getElementById("system_info").innerHTML = data.info;
+                    break;
+                case "color_options":
+                    document.getElementById("color").value
+                    break;
+                case "sensor_config_found":
+                    document.getElementById("waitHourHandStop").style.display = "none";
+                    document.getElementById("adjustHourHand").style.display = "inline";
+                    break;
+                case "sensor_config_finsh":
+                    document.getElementById("adjustHourHand").style.display = "none";
+                    break;
+            }
+        }
+        window.addEventListener("load", onLoad);
+        function onLoad(event) {
+            initWebSocket();
+            // initButton();
+        }
+    </script>
+
+</body>
+
+</html>

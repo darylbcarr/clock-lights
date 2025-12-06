@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>%SETUP_TYPE% Setup</title>
+  <link rel="stylesheet" href="wifisetup.css">
+</head>
+
+<body>
+  <div class="container">
+    <h1>%SETUP_TYPE% Setup</h1>
+    <form id="signup-form" action="#" method="post">
+      <div class="form-group">
+        <label for="discoveryname">Discovery Name</label>
+        <input type="text" id="discoveryname" name="discoveryname" value="%DISCOVERYNAME%"
+          placeholder="Enter the light name (ex: kitchen)" required>
+      </div>
+      <div class="form-group">
+        <label for="ssid">Wireless Network Name (SSID)</label>
+        <input type="text" id="ssid" name="ssid" value="%SSID%" placeholder="Enter your network name" required>
+      </div>
+      <div class="form-group">
+        <label for="password">Password</label>
+        <div class="password-wrapper">
+          <input type="password" id="password" name="password" value="%PWD%" placeholder="Enter network password"
+            required>
+          <button type="button" id="show-password" onclick="togglePassword()">Show</button>
+        </div>
+      </div>
+      <div class="form-group">
+        <label for="networkname">Network (DNS) Name</label>
+        <input type="text" id="networkname" name="networkname" value="%NETWORKNAME%" placeholder="Enter your Network (DNS) name" required>
+        <p class="dns-display">&nbsp;&nbsp;Your DNS: http://<span id="dns-output"></span>.local</p>
+      </div>
+      <div class="form-group" %VISIBILITY%>
+        <label for="ledl">Number of LEDs</label>
+        Left:<input type="text" id="ledl" name="ledl" value="%LEDL%" placeholder="# of LED in left strip" %REQUIRED%>
+        Right:<input type="text" id="ledr" name="ledr" value="%LEDR%" placeholder="# of LED in right strip" %REQUIRED%>
+      </div>
+      <button type="submit" class="submit-btn">Submit</button>
+    </form>
+  </div>
+
+  <!-- Toggle password visibility -->
+  <script>
+    // Toggle password visibility
+    function togglePassword() {
+      const passwordInput = document.getElementById('password');
+      const showButton = document.getElementById('show-password');
+
+      if (passwordInput.type === 'password') {
+        passwordInput.type = 'text';
+        showButton.textContent = 'Hide';
+      } else {
+        passwordInput.type = 'password';
+        showButton.textContent = 'Show';
+      }
+    }
+
+    // Update DNS display
+    const dnsInput = document.getElementById('networkName');
+    const dnsOutput = document.getElementById('dns-output');
+
+    dnsInput.addEventListener('input', () => {
+      dnsOutput.textContent = dnsInput.value;
+    });
+  </script>
+
+</body>
+
+</html>

@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Configuration Panel</title>
+    <style>
+        :root {
+            --primary: #4a6fa5;
+            --success: #4caf50;
+            --error: #f44336;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+            color: #333;
+        }
+        
+        .config-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 20px;
+        }
+        
+        .config-card {
+            border: 1px solid #e0e0e0;
+            border-radius: 8px;
+            padding: 15px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        
+        .config-group {
+            margin-bottom: 15px;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: 500;
+        }
+        
+        input, select {
+            width: 100%;
+            padding: 8px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            box-sizing: border-box;
+        }
+        
+        button {
+            background-color: var(--primary);
+            color: white;
+            border: none;
+            padding: 10px 15px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 14px;
+            transition: background-color 0.3s;
+        }
+        
+        button:hover {
+            background-color: #3a5a8f;
+        }
+        
+        .status {
+            margin-top: 20px;
+            padding: 10px;
+            border-radius: 4px;
+            display: none;
+        }
+        
+        .success {
+            background-color: rgba(76, 175, 80, 0.2);
+            color: var(--success);
+            display: block;
+        }
+        
+        .error {
+            background-color: rgba(244, 67, 54, 0.2);
+            color: var(--error);
+            display: block;
+        }
+    </style>
+</head>
+<body>
+    <h1>System Configuration</h1>
+    
+    <div class="config-container">
+        <!-- Section 1 -->
+        <div class="config-card">
+            <h2>Network Settings</h2>
+            
+            <div class="config-group">
+                <label for="ipAddress">IP Address</label>
+                <input type="text" id="ipAddress" placeholder="192.168.1.1">
+            </div>
+            
+            <div class="config-group">
+                <label for="subnetMask">Subnet Mask</label>
+                <input type="text" id="subnetMask" placeholder="255.255.255.0">
+            </div>
+            
+            <div class="config-group">
+                <label for="gateway">Default Gateway</label>
+                <input type="text" id="gateway" placeholder="192.168.1.254">
+            </div>
+        </div>
+        
+        <!-- Section 2 -->
+        <div class="config-card">
+            <h2>Device Settings</h2>
+            
+            <div class="config-group">
+                <label for="deviceName">Device Name</label>
+                <input type="text" id="deviceName" placeholder="My Device">
+            </div>
+            
+            <div class="config-group">
+                <label for="operationMode">Operation Mode</label>
+                <select id="operationMode">
+                    <option value="standard">Standard</option>
+                    <option value="advanced">Advanced</option>
+                    <option value="custom">Custom</option>
+                </select>
+            </div>
+            
+            <div class="config-group">
+                <label for="sampleRate">Sample Rate (Hz)</label>
+                <input type="number" id="sampleRate" min="1" max="1000" value="100">
+            </div>
+        </div>
+    </div>
+    
+    <div class="action-buttons" style="margin-top: 20px;">
+        <button id="saveAll">Save All Settings</button>
+        <button id="resetAll">Reset to Defaults</button>
+    </div>
+    
+    <div id="statusMessage" class="status"></div>
+    
+    <script>
+        // WebSocket connection
+        const socket = new WebSocket('ws://your-server-address:port');
+        
+        // Connection opened
+        socket.addEventListener('open', (event) => {
+            console.log('WebSocket connection established');
+            // Request current configuration when connected
+            socket.send(JSON.stringify({action: 'get_config'}));
+        });
+        
+        // Listen for messages
+        socket.addEventListener('message', (event) => {
+            const data = JSON.parse(event.data);
+            
+            if (data.type === 'config_update') {
+                // Update UI with current configuration
+                updateUI(data.config);
+            } else if (data.type === 'save_response') {
+                showStatus(data.success ? 'Settings saved successfully!' : 'Error saving settings', data.success);
+            }
+        });
+        
+        // Update UI with current configuration
+        function updateUI(config) {
+            document.getElementById('ipAddress').value = config.network.ip || '';
+            document.getElementById('subnetMask').value = config.network.subnet || '';
+            document.getElementById('gateway').value = config.network.gateway || '';
+            document.getElementById('deviceName').value = config.device.name || '';
+            document.getElementById('operationMode').value = config.device.mode || 'standard';
+            document.getElementById('sampleRate').value = config.device.sampleRate || 100;
+        }
+        
+        // Show status message
+        function showStatus(message, isSuccess) {
+            const statusEl = document.getElementById('statusMessage');
+            statusEl.textContent = message;
+            statusEl.className = isSuccess ? 'status success' : 'status error';
+            
+            // Hide after 5 seconds
+            setTimeout(() => {
+                statusEl.style.display = 'none';
+            }, 5000);
+        }
+        
+        // Save all settings
+        document.getElementById('saveAll').addEventListener('click', () => {
+            const config = {
+                network: {
+                    ip: document.getElementById('ipAddress').value,
+                    subnet: document.getElementById('subnetMask').value,
+                    gateway: document.getElementById('gateway').value
+                },
+                device: {
+                    name: document.getElementById('deviceName').value,
+                    mode: document.getElementById('operationMode').value,
+                    sampleRate: parseInt(document.getElementById('sampleRate').value)
+                }
+            };
+            
+            socket.send(JSON.stringify({
+                action: 'save_config',
+                config: config
+            }));
+        });
+        
+        // Reset to defaults
+        document.getElementById('resetAll').addEventListener('click', () => {
+            if (confirm('Are you sure you want to reset all settings to defaults?')) {
+                socket.send(JSON.stringify({action: 'reset_config'}));
+            }
+        });
+    </script>
+</body>
+</html>

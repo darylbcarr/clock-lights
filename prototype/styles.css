@@ -1,0 +1,80 @@
+.slider {
+    position: relative;
+    height: 40px;
+    display: flex;
+    align-items: center;
+    padding: 0 30px; /* Space for value display */
+}
+
+.slider-bar {
+    position: absolute;
+    left: 0;
+    height: 10px;
+    background-color: #4CAF50;
+    border-radius: 5px 0 0 5px; /* Only round left side */
+    z-index: 1;
+    width: 0; /* Start with zero width */
+    pointer-events: none; /* Allow clicks to pass through to slider */
+}
+
+.slider-input {
+    position: relative;
+    width: 100%;
+    height: 10px;
+    margin: 0;
+    -webkit-appearance: none;
+    appearance: none;
+    background: transparent; /* Make track transparent */
+    outline: none;
+    z-index: 2;
+}
+
+/* Track styling */
+.slider-input::-webkit-slider-runnable-track {
+    height: 10px;
+    background: #e0e0e0;
+    border-radius: 5px;
+}
+
+.slider-input::-moz-range-track {
+    height: 10px;
+    background: #e0e0e0;
+    border-radius: 5px;
+}
+
+/* Thumb styling */
+.slider-input::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    background: var(--thumb-color, #4CAF50);
+    cursor: pointer;
+    border: 2px solid white;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.2);
+    margin-top: -5px; /* Center vertically */
+    position: relative;
+    z-index: 3;
+}
+
+.slider-input::-moz-range-thumb {
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    background: var(--thumb-color, #4CAF50);
+    cursor: pointer;
+    border: 2px solid white;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.2);
+    position: relative;
+    z-index: 3;
+}
+
+.slider-value {
+    position: absolute;
+    right: 0;
+    min-width: 30px;
+    text-align: center;
+    font-weight: bold;
+    color: #4CAF50;
+    z-index: 1;
+}

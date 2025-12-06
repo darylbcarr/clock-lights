@@ -1,0 +1,534 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hollow Clock - Configure</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" type="text/css" href="newMenu.css" />
+</head>
+
+<body>
+    <!-- Loading Spinner -->
+    <div class="spinner" id="loadingSpinner">
+        <div class="spinner-circle"></div>
+    </div>
+
+    <!-- Fixed black header with hamburger menu -->
+    <header class="header">
+        <div style="display: flex; align-items: center;">
+            <div class="hamburger" id="hamburger">
+                <span></span>
+                <span></span>
+                <span></span>
+            </div>
+            <h1>Hollow Clock</h1>
+        </div>
+
+        <div class="header-controls">
+            <button class="theme-toggle" id="themeToggle">
+                <i class="fas fa-moon"></i>
+            </button>
+        </div>
+    </header>
+
+    <!-- Sidebar navigation -->
+    <aside class="sidebar" id="sidebar">
+        <nav>
+            <ul>
+                <li><a href="#lighting" class="active" data-panel="lighting-panel">
+                        <i class="fas fa-lightbulb"></i> Lighting
+                    </a></li>
+                <li><a href="#clock" class="active" data-panel="clock-panel">
+                        <i class="fas fa-clock"></i> Clock
+                    </a></li>
+                <li><a href="#configuration" data-panel="configuration-panel">
+                        <i class="fa-regular fa-pen-to-square"></i> Configuration
+                    </a></li>
+                <li><a href="#information" data-panel="information-panel">
+                        <i class="fa-regular fa-rectangle-list"></i> Information
+                    </a></li>
+                <li><a href="#logs" data-panel="logs-panel">
+                        <i class="fa-regular fa-calendar-check"></i> Logs
+                    </a></li>
+            </ul>
+        </nav>
+    </aside>
+
+    <!-- Main content with panels -->
+    <main class="main-content" id="main-content">
+
+        <!-- Clock Panel -->
+        <div class="panel active" id="clock-panel">
+            <h2><i class="fas fa-clock"></i> Clock Status</h2>
+            <p>You can adjust the clock by observing the clock hands.</p>
+            <div
+                style="margin-top: 20px; padding: 15px; background-color: rgba(74, 111, 165, 0.1); border-radius: 8px;">
+                <h3>Local time is: <span id="localtime">08:11:00 AM</span>&nbsp;<button type="button"
+                        id="refresh">Refresh</button></h3>
+                <p>Observerd clock time is: <input type="time"></p>
+                <p><button type="button" id="setttime">Set Clock</button>
+
+            </div>
+            <div
+                style="margin-top: 20px; padding: 15px; background-color: rgba(74, 111, 165, 0.1); border-radius: 8px;">
+                <h3>Adjust the minite hand by micro stepping.</h3>
+                <button type="button" id="stepcounter">Counter</button>
+                <button type="button" id="stepclockwise">Clockwise</button>
+            </div>
+        </div>
+
+        <!-- Lighting Panel -->
+        <div class="panel active" id="lighting-panel">
+            <h2><i class="fas fa-lightbulb"></i> Lighting</h2>
+
+            <div class="config-card">
+                <h3>Color</h3>
+                <select id="color" name="color">
+                    <option value='Warm white'>Warm white</option>
+                    <option value='Soft white'>Soft white</option>
+                    <option value='White'>White</option>
+                    <option value='Daylight'>Daylight</option>
+                    <option value='Cool White'>Cool White</option>
+                    <option value='Red'>Red</option>
+                    <option value='Crimson'>Crimson</option>
+                    <option value='Salmon'>Salmon</option>
+                    <option value='Orange'>Orange</option>
+                    <option value='Gold'>Gold</option>
+                    <option value='Yellow'>Yellow</option>
+                    <option value='Green'>Green</option>
+                    <option value='Turquoise'>Turquoise</option>
+                    <option value='Cyan'>Cyan</option>
+                    <option value='Sky blue'>Sky blue</option>
+                    <option selected value='Blue'>Blue</option>
+                    <option value='PUrple'>PUrple</option>
+                    <option value='Magenta'>Magenta</option>
+                    <option value='Pink'>Pink</option>
+                    <option value='Lavender'>Lavender</option>
+                    <option value='Rolling'>Rolling</option>
+                    <option value='Sparkle'>Sparkle</option>
+                    <option value='Fade'>Fade</option>
+                </select>
+                <h3>Brightness:</h3>
+                <input id="brightness" name="brightness" value="2" type="number" min="0" max="100"
+                    step="1">%<br /><br />
+                <button class="btn btn-success" onclick="configure('lighting')">
+                    Set Lighting
+                </button>
+            </div>
+
+            <div class="config-card">
+                Rolling tweaks, etc.
+            </div>
+        </div>
+        </div>
+
+        <!-- Settings Panel -->
+        <div class="panel" id="logs-panel">
+            <h2><i class="fa-regular fa-calendar-check"></i> System Logs</h2>
+            <button type="button" id="refreshlogs">Refresh Logs</button>
+            <div>Logs go here...</div>
+            <button type="button" id="deletelogs">Delete Logs</button>
+        </div>
+
+        <!-- Information Panel -->
+        <div class="panel" id="information-panel">
+            <h2><i class="fas fa-chart-bar"></i> System Information</h2>
+            <button type="button" id="refreshlogs">Refresh</button>
+            <div>System Information go here...</div>
+        </div>
+
+        <!-- Configuration Panel -->
+        <div class="panel" id="configuration-panel">
+            <h2><i class="fa-regular fa-pen-to-square"></i> System Configuration</h2>
+
+            <form id="configForm">
+                <div class="config-container">
+                    <!-- Settings Card -->
+                    <div class="config-card">
+                        <h3><i class="fa-solid fa-sliders"></i> Settings</h3>
+                        <br />
+                        <div class="config-group">
+                            <label for="LEDLeftCount">Left LED Count</label>
+                            <input type="number" id="sampleRate" name="LEDLeftCount" min="0" max="400" value="100"
+                                required>
+                            <div class="error-message" id="LEDLeftCountError">Must be between 0-400 Hz</div>
+                        </div>
+                        <div class="config-group">
+                            <label for="LEDRightCount">Left LED Count</label>
+                            <input type="number" id="sampleRate" name="LEDRightCount" min="0" max="400" value="100"
+                                required>
+                            <div class="error-message" id="LEDRightCountError">Must be between 0-400 Hz</div>
+                        </div>
+                        <div class="config-group">
+                            <label for="motorSteps">Motor Steps/Hour</label>
+                            <input type="number" id="sampleRate" name="motorSteps" min="35000" max="38000" value="36849"
+                                required>
+                            <div class="error-message" id="motorStepsError">Must be between 35000-38000 Hz</div>
+                        </div>
+                        <div class="config-group">
+                            <label for="operationMode">Time Zone</label>
+                            <select name="timeZones" id="timeZones" style="width: 25ch">
+                                <option value='AKST9AKDT,M3.2.0,M11.1.0'>America/Anchorage</option>
+                                <option value='MST7MDT,M3.2.0,M11.1.0'>America/Boise</option>
+                                <option selected value='CST6CDT,M3.2.0,M11.1.0'>America/Chicago</option>
+                                <option value='MST7MDT,M3.2.0,M11.1.0'>America/Denver</option>
+                                <option value='EST5EDT,M3.2.0,M11.1.0'>America/Detroit</option>
+                                <option value='EST5EDT,M3.2.0,M11.1.0'>America/Louisville</option>
+                                <option value='PST8PDT,M3.2.0,M11.1.0'>America/Los Angeles</option>
+                                <option value='CST6CDT,M4.1.0,M10.5.0'>America/Mexico City</option>
+                                <option value='EST5EDT,M3.2.0,M11.1.0'>America/New York</option>
+                                <option value='HST10'>America/Puerto Rico</option>
+                            </select>
+                            <div class="error-message" id="operationModeError">Please select an operation mode</div>
+                        </div>
+                    </div>
+
+                    <!-- Names Card -->
+                    <div class="config-card">
+                        <h3><i class="fa-solid fa-file-signature"></i> Names</h3>
+                        <br />
+                        <div class="config-group">
+                            <label for="smartName">Smart Device Name</label>
+                            <input type="text" id="smartName" name="smartName" placeholder="Discovery Name" required
+                                minlength="3" maxlength="32" value="Counter">
+                            <div class="error-message" id="smartNameError">Name must be 3-32 characters</div>
+                        </div>
+                        <div class="config-group">
+                            <label for="DNSName">Network DNS Name</label>
+                            <input type="text" id="DNSName" name="DNSName" placeholder="DNS Name" required minlength="3"
+                                maxlength="32" value="kitchen">
+                            <div class="error-message" id="DNSNameError">Please enter a valid subnet mask</div>
+                        </div>
+                        <div class="config-group">
+                            <label for="networkName">Network Name</label>
+                            <input type="text" id="networkName" name="networkName" placeholder="Network Name" required
+                                minlength="3" maxlength="32" value="Starstuff">
+                            <div class="error-message" id="networkNameError">Device name must be 3-32 characters</div>
+                        </div>
+                        <div class="config-group">
+                            <label for="networkPW">Network Password</label>
+                            <input type="text" id="networkPW" name="networkPW" placeholder="Password" required
+                                minlength="3" maxlength="32" value="password">
+                            <div class="error-message" id="networkPW">Device name must be 3-32 characters</div>
+                        </div>
+                    </div>
+
+                </div>
+
+                <div class="action-buttons">
+                    <button type="submit" id="saveAll">Save Configuration</button>
+                </div>
+            </form>
+
+            <div id="statusMessage" class="status"></div>
+        </div>
+
+        <!-- Information Panel -->
+        <div class="panel" id="information-panel">
+            <h2><i class="fas fa-chart-bar"></i> System Information</h2>
+            <p>System Information.</p>
+            <div style="margin-top: 20px;">
+                <h3><i class="fas fa-history"></i> Historical Data</h3>
+                <p>Access historical performance data</p>
+            </div>
+        </div>
+    </main>
+
+    <script>
+        // Toggle sidebar
+        const hamburger = document.getElementById('hamburger');
+        const sidebar = document.getElementById('sidebar');
+        const mainContent = document.getElementById('main-content');
+
+        hamburger.addEventListener('click', (e) => {
+            e.stopPropagation();
+            sidebar.classList.toggle('active');
+            mainContent.classList.toggle('active');
+            hamburger.classList.toggle('active');
+        });
+
+        // Close sidebar when clicking outside
+        document.addEventListener('click', (e) => {
+            if (!sidebar.contains(e.target) && !hamburger.contains(e.target)) {
+                sidebar.classList.remove('active');
+                mainContent.classList.remove('active');
+                hamburger.classList.remove('active');
+            }
+        });
+
+        // Panel navigation
+        const navLinks = document.querySelectorAll('.sidebar nav ul li a');
+        const panels = document.querySelectorAll('.panel');
+
+        navLinks.forEach(link => {
+            link.addEventListener('click', (e) => {
+                e.preventDefault();
+
+                // Remove active class from all links and panels
+                navLinks.forEach(l => l.classList.remove('active'));
+                panels.forEach(p => p.classList.remove('active'));
+
+                // Add active class to clicked link
+                link.classList.add('active');
+
+                // Show corresponding panel
+                const panelId = link.getAttribute('data-panel');
+                document.getElementById(panelId).classList.add('active');
+
+                // Close sidebar on mobile
+                if (window.innerWidth <= 768) {
+                    sidebar.classList.remove('active');
+                    mainContent.classList.remove('active');
+                    hamburger.classList.remove('active');
+                }
+            });
+        });
+
+        // Dark/Light mode toggle
+        const themeToggle = document.getElementById('themeToggle');
+        const themeIcon = themeToggle.querySelector('i');
+
+        // Check for saved theme preference or use preferred color scheme
+        const currentTheme = localStorage.getItem('theme') ||
+            (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+
+        // Apply the current theme
+        if (currentTheme === 'dark') {
+            document.documentElement.setAttribute('data-theme', 'dark');
+            themeIcon.classList.replace('fa-moon', 'fa-sun');
+        }
+
+        themeToggle.addEventListener('click', () => {
+            // Toggle between dark and light
+            if (document.documentElement.getAttribute('data-theme') === 'dark') {
+                document.documentElement.removeAttribute('data-theme');
+                localStorage.setItem('theme', 'light');
+                themeIcon.classList.replace('fa-sun', 'fa-moon');
+            } else {
+                document.documentElement.setAttribute('data-theme', 'dark');
+                localStorage.setItem('theme', 'dark');
+                themeIcon.classList.replace('fa-moon', 'fa-sun');
+            }
+        });
+
+        // Configuration Panel Logic
+        let originalConfig = {};
+
+        // WebSocket simulation (for demonstration)
+        function simulateWebSocket() {
+            return {
+                send: function (data) {
+                    console.log("WebSocket data sent:", data);
+                    // Simulate server response
+                    setTimeout(() => {
+                        const msg = JSON.parse(data);
+                        if (msg.action === 'get_config') {
+                            const response = {
+                                type: 'config_update',
+                                config: {
+                                    network: {
+                                        ip: '192.168.1.100',
+                                        subnet: '255.255.255.0',
+                                        gateway: '192.168.1.1'
+                                    },
+                                    device: {
+                                        name: 'Device01',
+                                        mode: 'standard',
+                                        sampleRate: 100
+                                    }
+                                }
+                            };
+                            handleWebSocketMessage({ data: JSON.stringify(response) });
+                        } else if (msg.action === 'save_config') {
+                            const response = {
+                                type: 'save_response',
+                                success: true,
+                                updatedConfig: msg.config
+                            };
+                            handleWebSocketMessage({ data: JSON.stringify(response) });
+                        }
+                    }, 300);
+                }
+            };
+        }
+
+        const socket = simulateWebSocket(); // Replace with actual WebSocket in production
+
+        function handleWebSocketMessage(event) {
+            const data = JSON.parse(event.data);
+
+            if (data.type === 'config_update') {
+                originalConfig = JSON.parse(JSON.stringify(data.config));
+                updateUI(data.config);
+            } else if (data.type === 'save_response') {
+                showStatus(data.success ? 'Configuration saved successfully!' : 'Error saving configuration', data.success);
+                if (data.success && data.updatedConfig) {
+                    originalConfig = JSON.parse(JSON.stringify(data.updatedConfig));
+                }
+                document.getElementById('loadingSpinner').classList.remove('active');
+            }
+        }
+
+        // Update UI with current configuration
+        function updateUI(config) {
+            document.getElementById('ledLeftCount').value = config.network.ip || '';
+            document.getElementById('ledRightCount').value = config.network.subnet || '';
+            document.getElementById('motorSteps').value = config.network.gateway || '';
+            document.getElementById('timeZone').value = config.network.name || '';
+            document.getElementById('smartName').value = config.network.password || '';
+            document.getElementById('dnsName').value = config.device.mode || 'standard';
+            document.getElementById('wifiName').value = config.device.sampleRate || 100;
+            document.getElementById('wifiPassword').value = config.device.sampleRate || 100;
+        }
+
+        // Show status message
+        function showStatus(message, isSuccess) {
+            const statusEl = document.getElementById('statusMessage');
+            statusEl.textContent = message;
+            statusEl.className = isSuccess ? 'status success' : 'status error';
+            statusEl.style.display = 'block';
+
+            // Hide after 5 seconds
+            setTimeout(() => {
+                statusEl.style.display = 'none';
+            }, 5000);
+        }
+
+        // Form validation functions
+        function validateField(field) {
+            const errorElement = document.getElementById(`${field.id}Error`);
+
+            if (field.validity.valid) {
+                field.classList.remove('error');
+                field.classList.add('success');
+                errorElement.style.display = 'none';
+                return true;
+            } else {
+                field.classList.remove('success');
+                field.classList.add('error');
+                errorElement.style.display = 'block';
+
+                if (field.validity.valueMissing) {
+                    errorElement.textContent = 'This field is required';
+                } else if (field.validity.patternMismatch) {
+                    if (field.type === 'text' && (field.id.includes('ip') || field.id.includes('gateway') || field.id.includes('subnet'))) {
+                        errorElement.textContent = 'Please enter a valid IP address';
+                    }
+                } else if (field.validity.rangeUnderflow || field.validity.rangeOverflow) {
+                    errorElement.textContent = `Must be between ${field.min}-${field.max}`;
+                } else if (field.validity.tooShort || field.validity.tooLong) {
+                    errorElement.textContent = `Must be ${field.minLength}-${field.maxLength} characters`;
+                }
+
+                return false;
+            }
+        }
+
+        function validateForm() {
+            let isValid = true;
+            const form = document.getElementById('configForm');
+            const fields = form.querySelectorAll('input, select');
+
+            fields.forEach(field => {
+                console.log(field);
+                if (!validateField(field)) {
+                    isValid = false;
+                }
+            });
+
+            return isValid;
+        }
+
+        // Enhanced save functionality with validation and loading spinner
+        document.getElementById('configForm').addEventListener('submit', function (e) {
+            e.preventDefault();
+
+            // Validate form
+            if (!validateForm()) {
+                showStatus('Please correct the errors in the form', false);
+                return;
+            }
+
+            const changes = getChangedValues();
+
+            if (!changes) {
+                showStatus('No changes detected', true);
+                return;
+            }
+
+            // Show loading spinner
+            document.getElementById('loadingSpinner').classList.add('active');
+
+            // Get full config with changes applied
+            const config = JSON.parse(JSON.stringify(originalConfig));
+            for (const category in changes) {
+                for (const key in changes[category]) {
+                    config[category][key] = changes[category][key];
+                }
+            }
+
+            socket.send(JSON.stringify({
+                action: 'save_config',
+                config: config
+            }));
+        });
+
+        // Get only changed values
+        function getChangedValues() {
+            const currentValues = {
+                names: {
+                    ip: document.getElementById('ipAddress').value,
+                    subnet: document.getElementById('subnetMask').value,
+                    gateway: document.getElementById('gateway').value
+                },
+                device: {
+                    name: document.getElementById('networkName').value,
+                    mode: document.getElementById('operationMode').value,
+                    sampleRate: parseInt(document.getElementById('sampleRate').value)
+                }
+            };
+
+            const changes = {};
+
+            // Compare names
+            if (JSON.stringify(currentValues.network) !== JSON.stringify(originalConfig.network)) {
+                changes.network = {};
+                for (const key in currentValues.network) {
+                    if (currentValues.network[key] !== originalConfig.network?.[key]) {
+                        changes.network[key] = currentValues.network[key];
+                    }
+                }
+                if (Object.keys(changes.network).length === 0) {
+                    delete changes.network;
+                }
+            }
+
+            // Compare device settings
+            if (JSON.stringify(currentValues.device) !== JSON.stringify(originalConfig.device)) {
+                changes.device = {};
+                for (const key in currentValues.device) {
+                    if (currentValues.device[key] !== originalConfig.device?.[key]) {
+                        changes.device[key] = currentValues.device[key];
+                    }
+                }
+                if (Object.keys(changes.device).length === 0) {
+                    delete changes.device;
+                }
+            }
+
+            return Object.keys(changes).length > 0 ? changes : null;
+        }
+
+        // Add real-time validation on field blur
+        document.querySelectorAll('#configForm input, #configForm select').forEach(field => {
+            field.addEventListener('blur', () => validateField(field));
+        });
+
+        // Initialize - get current config
+        socket.send(JSON.stringify({ action: 'get_config' }));
+    </script>
+</body>
+
+</html>

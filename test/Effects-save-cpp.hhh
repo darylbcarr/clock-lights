@@ -1,0 +1,284 @@
+#include "Effects.h"
+
+Effects::Effects()
+{   
+    loadEffects();
+    // Initialize the timer in the constructor
+    _timerEffects = timerBegin(0, 80, true); // Timer 0, prescaler 80 (1 MHz), count up
+    _isTimerInitialized = (_timerEffects != nullptr);
+    timerAttachInterrupt(_timerEffects, onTimerTrigger, true); // Edge-triggered
+};
+void Effects::checkEffects()
+{
+    if (_timerTripped) // if event timer has arrived.
+    {
+        _timerTripped = false;
+
+        static uint8_t cycleCount = 0;
+        cycleCount++;
+
+        // Serial.printf("Starting checkEffect/timerTripped. ...\n");
+        // Serial.printf("_isFade:[%s], _isSparkle;[%s], _isTwinkle:[%s], _isRolling:[%s]\n", _isFade ? "Y" : "N", _isSparkle ? "Y" : "N", _isTwinkle ? "Y" : "N", _isRolling ? "Y" : "N");
+        if (Effects::_isComet)
+        {
+            if (cycleCount > Effects::cometSpeed)
+            {
+                cycleCount = 0;
+                // const byte fadeAmt = 50; // Fraction of 256 to fade a pixel by if it is chosen to be faded this pass
+                // const int cometSize = 5; // Size of the comet in pixels
+                // const int deltaHue = 5;  // How far to step the cycling hue eaxh draw call
+
+                static byte hue = HUE_RED; // Current color
+                static int iDirection = 1; // Current direction (-1 or +1)
+                static int iPos = 0;       // Current comet postion on strip
+
+                hue += Effects::cometColor; // Update the comet color
+                iPos += iDirection;         // Update the comet position
+
+// Flip the comet direction when it hits either end
+#ifdef CLOCKS
+                // For clocks we spin the same direction with a 'delay' to account for missing leds at bottom.
+                if (iPos == (leds.getLeftCount() + 2 - Effects::cometLength))
+                    iPos = 0;
+#endif
+#ifdef LIGHTS
+                if (iPos == (leds.getLeftCount() - Effects::cometLength) || iPos == 0)
+                    iDirection *= -1;
+#endif
+
+                // Serial.printf("Comet: length:[%d], color:[%d], hue:[%d], dir:[%d], speed:[%d], tail:[%d] \n", Effects::cometLength, Effects::cometColor, hue, iDirection, Effects::cometSpeed, Effects::cometTail);
+
+                // Draw the comet at its current postion
+                for (int i = 0; i < Effects::cometLength; i++)
+                    leds._leftLEDS[iPos + i].setHue(hue);
+
+                // Fade the LEDs one step
+                for (int j = 0; j < leds.getLeftCount(); j++)
+                    if (random(2) == 1)
+                        leds._leftLEDS[j] = leds._leftLEDS[j].fadeToBlackBy(cometTail);
+
+                FastLED.show();
+            }
+        }
+        else if (_isSparkle)
+        {
+            int setColor = random(256) + (random(256) << 8) + (random(256) << 16);
+            long led = random(leds.getLeftCount());
+            leds._leftLEDS[led] = setColor;
+            led = random(leds.getRightCount());
+            leds._rightLEDS[led] = setColor;
+            FastLED.show();
+        }
+        else if (_isTwinkle)
+        {
+            if (cycleCount > Effects::twinkleSpeed)
+            {
+                cycleCount = 0;
+                // Serial.printf("In Twinkle...\n");
+                for (int i = 0; i < leds.getLeftCount(); i++)
+                {
+                    if (random8() < Effects::twinkleDensity)
+                    {
+                        leds._leftLEDS[i] = CHSV(random8(), 255, 255); // Random hue, full saturation, full value (brightness)
+                    }
+                    else
+                    {
+                        leds._leftLEDS[i] = CRGB::Black; // Dim or off
+                    }
+                }
+                FastLED.show();
+            }
+        }
+        else if (_isRolling)
+        {
+            if (cycleCount > Effects::rollingSpeed)
+            {
+                cycleCount = 0;
+                static uint8_t offset = 5; // Offset for the rolling effect
+
+                int l = leds.getLeftCount();
+                int r = leds.getRightCount();
+                int landR = l + r;
+
+                // Fill the LED strip with a gradient
+                for (int i = l - 1; i >= 0; i--)
+                {
+                    leds._leftLEDS[i] = CHSV(hue + (i + offset) * Effects::rollMultiplier, 255, 255); // Adjust multiplier for tighter/looser gradient
+                }
+                for (int i = 0; i < leds.getRightCount(); i++)
+                {
+                    leds._rightLEDS[i] = CHSV(hue + (i + l + offset) * Effects::rollMultiplier, 255, 255); // Adjust multiplier for tighter/looser gradient
+                }
+                FastLED.show();
+
+                offset++; // Increment offset for rolling motion
+            }
+        }
+    }
+}
+bool Effects::inEffectsList(const char *color)
+{
+    Leds &leds = Leds::getInstance();
+    // Effects &ef = Effects::getInstance();
+
+    // Serial.printf("inEffectsList. color:[%s]\n", color);
+    if (isInList(color))
+    {
+        _isComet = _isRolling = _isSparkle = _isTwinkle = false;
+        uint64_t alarmValue = 0;
+
+        if (strcmp(color, "Comet") == 0)
+        {
+            alarmValue = alarmComet;
+           _isComet = true;
+        }
+        else if (strcmp(color, "Rolling") == 0)
+        {
+            alarmValue = alarmRolling;
+            _isRolling = true;
+        }
+        else if (strcmp(color, "Twinkle") == 0)
+        {
+            alarmValue = alarmTwinkle;
+            _isTwinkle = true;
+        }
+        else if (strcmp(color, "Sparkle") == 0)
+        {
+            alarmValue = alarmSparkle;
+            _isSparkle = true;
+        }
+
+        // Serial.printf("Setting effect [%s], ", color);
+        // Serial.printf("alarm value to [%ld]\n", alarmValue);
+
+        _inEffects = true;
+        // timerAlarmWrite(ef._timerEffects, alarmValue, true);
+        startTimer(alarmValue);
+
+        return true;
+    }
+    return false;
+}
+void Effects::turnOffEffects()
+{
+    // Effects &ef = Effects::getInstance();
+
+    stopTimer();
+    _inEffects = false;
+    _isComet = false;
+    _isRolling = false;
+    _isSparkle = false;
+    _isTwinkle = false;
+}
+void IRAM_ATTR Effects::onTimerTrigger()
+{
+    // Effects &ef = Effects::getInstance();
+    // _timerTripped = true; // Set the flag
+}
+void Effects::startTimer(uint64_t alarmValue)
+{
+    // Serial.print("Starting effects timer...");
+    if (!_isTimerInitialized)
+    {
+        Serial.println("Effects timer FAIL");
+        return;
+    }
+    // Serial.println("SUCCESS");
+
+    timerStop(_timerEffects);                         // Stop if running
+    timerAlarmWrite(_timerEffects, alarmValue, true); // Auto-reload
+    _timerTripped = false;
+
+    timerAlarmEnable(_timerEffects);
+    timerStart(_timerEffects);
+}
+
+void Effects::stopTimer()
+{
+    if (_timerEffects)
+    {
+        timerAlarmDisable(_timerEffects);
+        timerStop(_timerEffects);
+    }
+}
+bool Effects::checkTimer()
+{
+    // Effects &ef = Effects::getInstance();
+    if (_timerTripped)
+    {
+        _timerTripped = false; // Reset the flag
+        return true;
+    }
+    return false;
+}
+// Function to check if a string exists in the list
+bool Effects::isInList(const char *target)
+{
+    for (int i = 0; i < effectListSize; i++)
+    {
+        if (strcmp(target, effectsList[i]) == 0)
+        {
+            return true; // String found
+        }
+    }
+    return false; // String not found
+}
+void Effects::loadEffects()
+{
+    FileMgr &fileManager = FileMgr::getInstance();
+    // Effects &ef = Effects::getInstance();
+
+    JsonDocument doc;
+    String effects = fileManager.fread(fileManager.effectsPath);
+    if (effects == "")
+        return;
+    // Serial.printf("Loading effects: [%s]\n", effects.c_str());
+
+    DeserializationError error = deserializeJson(doc, effects);
+    if (error)
+    {
+        // Serial.print(F("loadEffects deserializeJson() failed: "));
+        Serial.println(error.f_str());
+        return;
+    }
+    JsonObject ef = doc.to<JsonObject>();
+
+    rollingSpeed = ef["rolling"]["speed"].as<int>();
+
+    twinkleSpeed = ef["twinkle"]["speed"].as<int>();
+    twinkleDensity = ef["twinkle"]["density"].as<int>();
+
+    cometLength = ef["comet"]["length"];
+    cometTail = ef["comet"]["tail"].as<int>();
+    cometColor = ef["comet"]["color"].as<int>();
+    cometSpeed = ef["comet"]["speed"].as<int>();
+}
+void Effects::saveEffects()
+{
+    // Effects &ef = Effects::getInstance();
+    FileMgr &fileManager = FileMgr::getInstance();
+
+    JsonDocument doc;
+    JsonObject root = doc.to<JsonObject>();
+    root["effects"] = "effects";
+
+    JsonObject rolling = root["rolling"].to<JsonObject>();
+    rolling["speed"] = rollingSpeed;
+
+    JsonObject twinkle = root["twinkle"].to<JsonObject>();
+    twinkle["density"] = twinkleDensity;
+    twinkle["speed"] = twinkleSpeed;
+
+    JsonObject comet = root["comet"].to<JsonObject>();
+    comet["length"] = cometLength;
+    comet["tail"] = cometTail;
+    comet["color"] = cometColor;
+    comet["speed"] = cometSpeed;
+
+    String output;
+    serializeJson(doc, output);
+
+    fileManager.fwrite(fileManager.effectsPath, output.c_str());
+
+    // Serial.printf("Saving effects: [%s]\n", output.c_str());
+}
